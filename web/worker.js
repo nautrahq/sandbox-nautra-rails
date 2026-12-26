@@ -3,6 +3,7 @@
 import { createLinux } from '../engine/nautra.mjs';
 import kernel from '../engine/kernel.wasm?url';
 import { Cookies, exchange } from './http.js';
+import { layersOf } from './layers.js';
 
 const IMAGE = `${import.meta.env.BASE_URL}image/`;
 const part = (name, state, detail = {}) => postMessage({ type: 'part', part: name, state, ...detail });
@@ -89,15 +90,11 @@ async function boot({ memoryMiB, port: listens, steps, first, headers }) {
   for (const layer of image.layers) sizes[layer.part] = (sizes[layer.part] || 0) + layer.size;
   say('downloading');
   const received = meter(sizes);
-  const [engine, ...layers] = await Promise.all([
+  const [engine, layers] = await Promise.all([
     fetchOk(kernel)
       .then(({ body }) => new Response(counted(body, received('nautra'))).arrayBuffer())
       .then(wasm => URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }))),
-    ...image.layers.map(async ({ file, part: name }) => {
-      const { body } = await fetchOk(IMAGE + file);
-      const tar = counted(body, received(name)).pipeThrough(new DecompressionStream('gzip'));
-      return { name: file, data: new Uint8Array(await new Response(tar).arrayBuffer()) };
-    })
+    layersOf(image, file => fetchOk(IMAGE + file), received)
   ]);
   say('booting');
   part('nautra', 'running', { count: 0, share: 0 });

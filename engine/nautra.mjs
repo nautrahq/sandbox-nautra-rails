@@ -137,11 +137,11 @@ const LOOP = new Uint8Array([
 
 // shelf: a directory of the guest's that outlives the run (see shelf.mjs). output: what the
 // guest writes, as it is, with the number it was written to; without it, write gets a terminal's text.
-export async function createLinux({ write = () => {}, output, shelf, layers, args, names = [], env: given = [], files: placed = [], connect, refused = () => {}, kernel = "kernel.wasm", memoryMiB = 64, translate = true, chain = tailCalls, publish = [], workdir, translated = () => {} }) {
+export async function createLinux({ write = () => {}, output, shelf, layers, args, names = [], env: given = [], files: placed = [], connect, refused = () => {}, kernel = "kernel.wasm", memoryMiB = 64, translate = true, chain = tailCalls, publish = [], workdir, user, translated = () => {} }) {
   const module = await WebAssembly.compileStreaming(fetch(kernel));
   const files = new Map([...layers, ...placed].map((l) => [l.name, l.data]));
   const kept = shelf ? createShelf({ ...shelf, memory: () => memory }) : null;
-  const argv = ["nautra_kernel", ...(kept ? ["--mount", `${kept.root}:${shelf.guest}`] : []), ...layers.flatMap((l) => ["--layer", `/layers/${l.name}`]), "--memory", String(memoryMiB), ...(workdir ? ["--workdir", workdir] : []), ...names.flatMap((n) => ["--name", n]), ...placed.flatMap((f) => ["--file", `${f.path}=/layers/${f.name}`]), ...given.flatMap((e) => ["--env", e]), "--", ...args];
+  const argv = ["nautra_kernel", ...(kept ? ["--mount", `${kept.root}:${shelf.guest}`] : []), ...layers.flatMap((l) => ["--layer", `/layers/${l.name}`]), "--memory", String(memoryMiB), ...(user ? ["--user", user] : []), ...(workdir ? ["--workdir", workdir] : []), ...names.flatMap((n) => ["--name", n]), ...placed.flatMap((f) => ["--file", `${f.path}=/layers/${f.name}`]), ...given.flatMap((e) => ["--env", e]), "--", ...args];
   const open = new Map();
   let nextFd = PAST; // below it are the preopened directories and the shelf's
   const stdin = pipe();
@@ -516,6 +516,12 @@ export async function createLinux({ write = () => {}, output, shelf, layers, arg
       return BigInt(n);
     }),
     net_close: (id) => {
+      // A program may listen there again (one that restarts itself does): what waits is kept for it.
+      const door = doors.find((d) => d.id && d.id === Number(id));
+      if (door) {
+        door.id = 0;
+        return 1n;
+      }
       const c = conns.get(Number(id));
       if (c) c.fromGuest.end();
       conns.delete(Number(id));
