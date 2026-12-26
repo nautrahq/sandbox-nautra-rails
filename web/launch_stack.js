@@ -1,10 +1,11 @@
 // What this page runs on, as slabs stacked from Nautra up to the screen. A slab fills as its bytes
 // arrive, and takes its full colour once it runs.
+import { current, say } from './words.js';
+
 const DEPTH = 130;
 const THICK = 20;
 // Lays a 100 × 100 drawing on the top of a slab.
 const ON_TOP = 'matrix(1.5 .65 -1.5 .65 150 0)';
-const WAITING = '待機中';
 
 // A frame of small squares around Nautra's symbol, lit one after another as code is translated.
 const SIDE = 14;
@@ -34,6 +35,7 @@ export class LaunchStack {
   #root;
   #parts;
   #rows = new Map();
+  #last = new Map();
 
   constructor(root, parts) {
     this.#root = root;
@@ -41,10 +43,11 @@ export class LaunchStack {
   }
 
   reset() {
+    this.#last.clear();
     this.#root.innerHTML = this.#parts
       .map(
         (part, n) =>
-          `<li data-part="${part.id}" data-state="waiting" style="z-index:${this.#parts.length - n};--top:${part.colors[0]};--left:${part.colors[1]};--right:${part.colors[2]}">${slab(part)}<div class="words"><strong>${part.name}</strong><span class="about">${part.about}</span><span class="figure">${WAITING}</span></div></li>`
+          `<li data-part="${part.id}" data-state="waiting" style="z-index:${this.#parts.length - n};--top:${part.colors[0]};--left:${part.colors[1]};--right:${part.colors[2]}">${slab(part)}<div class="words"><strong></strong><span class="about"></span><span class="figure"></span></div></li>`
       )
       .join('');
     this.#rows = new Map(
@@ -53,18 +56,33 @@ export class LaunchStack {
         { row, fill: row.querySelector('clipPath rect'), figure: row.querySelector('.figure'), cells: [...row.querySelectorAll('.cell')] }
       ])
     );
+    this.speak();
   }
 
-  show({ part, state, loaded, total, share, count }) {
+  // Puts every row into the language of the moment.
+  speak() {
+    for (const part of this.#parts) {
+      const { row, figure } = this.#rows.get(part.id);
+      row.querySelector('strong').textContent = say(part.name);
+      row.querySelector('.about').textContent = say(part.about);
+      row.querySelector('.words').dataset.inside = say('inside');
+      figure.textContent = say('waiting');
+    }
+    for (const news of this.#last.values()) this.show(news);
+  }
+
+  show(news) {
+    this.#last.set(news.part, news);
+    const { part, state, loaded, total, share, count } = news;
     const { row, fill, figure, cells: squares } = this.#rows.get(part);
     row.dataset.state = state;
     fill.setAttribute('width', String(state === 'loading' ? (loaded / total) * 304 : 304));
     if (state === 'loading') figure.textContent = `${megabytes(loaded)} / ${megabytes(total)} MB`;
-    else if (state === 'loaded') figure.textContent = `${megabytes(total)} MB 受信済み`;
+    else if (state === 'loaded') figure.textContent = say('received', { size: megabytes(total) });
     else if (count !== undefined) {
-      figure.textContent = `${count.toLocaleString('ja-JP')} か所を変換`;
+      figure.textContent = say('translated', { count: count.toLocaleString(current()) });
       squares.forEach((square, n) => square.classList.toggle('on', n < share * squares.length));
-    } else figure.textContent = state === 'done' ? (part === 'screen' ? '表示中' : '動作中') : '起動中';
+    } else figure.textContent = say({ failed: 'stopped', done: part === 'screen' ? 'shown' : 'up' }[state] ?? 'coming');
   }
 
   // The parts a failed start had come to.
@@ -72,7 +90,8 @@ export class LaunchStack {
     for (const [part, { row, figure }] of this.#rows)
       if (row.dataset.state === 'loading' || (row.dataset.state === 'running' && part !== 'nautra')) {
         row.dataset.state = 'failed';
-        figure.textContent = '停止';
+        figure.textContent = say('stopped');
+        this.#last.set(part, { part, state: 'failed' });
       }
   }
 }

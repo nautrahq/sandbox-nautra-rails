@@ -2,6 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#fff;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif}
+body:lang(zh-Hans){font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif}
 a{color:inherit;text-underline-offset:4px}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
@@ -13,8 +14,10 @@ header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#16
 header button{height:40px;min-width:40px;padding:0 12px;border:0;border-radius:6px;background:#2b2150;color:#fff;cursor:pointer;white-space:nowrap}
 header button:hover{background:#3c2f6d}
 #works{background:var(--violet)}
-.hint{margin:0;font-size:14px;color:#d8cffa;white-space:nowrap}
-body:is([data-state=starting],[data-state=failed]) :is(#go,.hint,#works){display:none}
+#language{height:40px;padding:0 10px;border:0;border-radius:6px;background:#2b2150;color:#fff;cursor:pointer}
+[data-state=starting] #language,[data-state=failed] #language{margin-left:auto}
+#hint{margin:0;font-size:14px;color:#d8cffa;white-space:nowrap}
+body:is([data-state=starting],[data-state=failed]) :is(#go,#hint,#works){display:none}
 #app{width:100%;height:100%;border:0;grid-row:2;grid-column:1;visibility:hidden;background:#fff}
 #launch{grid-row:2;grid-column:1;overflow:auto}
 [data-state=running] #app{visibility:visible}
@@ -30,7 +33,7 @@ h1{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1.25}
 #phases{margin:8px 0 0;padding:0;list-style:none;color:var(--sub);font-size:14px}
 #phases [data-state=running]{color:var(--accent);font-weight:700}
 #phases [data-state=done]{color:var(--ink)}
-.help{max-width:34em;margin:26px 0 0}
+#help{max-width:34em;margin:26px 0 0}
 .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;font-size:14px;color:var(--sub)}
 .failure{display:none;margin-top:20px}
 [data-state=failed] .failure{display:block}
@@ -47,7 +50,7 @@ h1{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1.25}
 [data-state=done]>.words .figure{color:var(--ink)}
 /* The screen is outside the worker; everything under it is inside. */
 #stack li:nth-child(2) .words{border-top:2px solid var(--violet)}
-#stack li:nth-child(2) .words:before{content:'ここから下は Web Worker の中';position:absolute;right:0;bottom:calc(100% + 4px);color:var(--violet);font-size:14px;font-weight:700}
+#stack li:nth-child(2) .words:before{content:attr(data-inside);position:absolute;right:0;bottom:calc(100% + 4px);color:var(--violet);font-size:14px;font-weight:700}
 .top{fill:var(--top)}.left{fill:var(--left)}.right{fill:var(--right)}
 .ghost path{fill:var(--ghost);stroke:#c8c3d8;stroke-dasharray:4 4}
 [data-state=done] .ghost{opacity:0}
@@ -60,9 +63,9 @@ h1{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1.25}
 .line{stroke:var(--rule)}.mark{fill:var(--accent)}.text{stroke:#d9d5e5;stroke-width:5}
 .cell{fill:#2c1f5e;transition:fill .3s}.cell.on{fill:#c98cff}
 @media(max-width:900px){
-header{flex-wrap:wrap;gap:8px 12px;padding:8px 14px}#go{order:3;flex-basis:100%}#works{margin-left:auto}.hint{white-space:normal;order:4}
+header{flex-wrap:wrap;gap:8px 12px;padding:8px 14px}#go{order:3;flex-basis:100%}#hint{white-space:normal;order:4;flex-basis:100%}#language{margin-left:auto}
 #launch{--slab:min(230px,38vw);--pitch:calc(var(--slab)*.44);grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;padding:18px 20px 28px}
-.lead{display:contents}.lead>*{margin:0}#status{margin-top:-12px}.percent{font-size:72px}#phases{margin-top:-10px}.help{order:1}.links{order:2}
+.lead{display:contents}.lead>*{margin:0}#status{margin-top:-12px}.percent{font-size:72px}#phases{margin-top:-10px}#help{order:1}.links{order:2}
 #stack li{column-gap:14px}.words{display:block;padding-top:6px}.words>*{display:block}.words strong{font-size:15px}.about{display:none}
 #stack li:nth-child(2) .words:before{content:'Web Worker ↓'}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

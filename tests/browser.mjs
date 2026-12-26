@@ -4,13 +4,13 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import * as asked from './scenario.mjs';
 
-const { default: scenario, harmless = /^$/ } = asked;
+const { default: scenario, harmless = /^$/, speaks } = asked;
 
 const { name } = JSON.parse(await readFile('package.json', 'utf8'));
-const base = process.env.DEMO_URL || `http://127.0.0.1:4173/${name}/`;
+const base = process.env.DEMO_URL || `http://localhost:4173/${name}/`;
 const shots = process.env.SHOTS;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
-const page = await browser.newPage({ viewport: { width: 1360, height: 800 } });
+const page = await browser.newPage({ viewport: { width: 1360, height: 800 }, locale: 'en-US' });
 const errors = [];
 const missing = [];
 page.on('pageerror', error => harmless.test(error.message) || errors.push(error.message));
@@ -40,6 +40,19 @@ try {
   };
   await scenario({ app, page, step, assert });
   await shot('used');
+  await page.locator('#path').fill(speaks.path);
+  await page.locator('#path').press('Enter');
+  const button = { en: 'How it works', ja: '仕組み', zh: '工作原理' };
+  for (const language of ['ja', 'zh', 'en'])
+    await step(`it speaks ${language}`, async () => {
+      await page.locator('#language').selectOption(language);
+      await page.locator('#works', { hasText: button[language] }).waitFor();
+      await app.getByText(speaks[language]).first().waitFor();
+      await shot(`language-${language}`);
+    });
+  await page.locator('#language').selectOption('zh');
+  await page.locator('#works').click();
+  await shot('explained-zh');
   assert.deepEqual(errors, []);
   assert.deepEqual(missing, []);
 } catch (error) {

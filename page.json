@@ -2,6 +2,14 @@
   "ID": "sandbox-nautra-rails",
   "NAME": "Rails",
   "ACCENT": "#d30001",
-  "HINT": "データはこのタブの中だけ。再読み込みで最初に戻ります",
-  "HELP": "サーバーはありません。公式の Ruby イメージに載せた Rails と SQLite が、このタブの中で動きます。起動したら、発表の追加、編集、削除がそのままできます。初回は約80 MB を読み込みます。"
+  "HINT": {
+    "en": "The data lives in this tab only; reloading resets it",
+    "ja": "データはこのタブの中だけ。再読み込みで最初に戻ります",
+    "zh": "数据只保存在此标签页，刷新后恢复初始状态"
+  },
+  "HELP": {
+    "en": "There is no server. Rails and SQLite, on the official Ruby image, run inside this tab. Once they are up, you can add, edit and delete talks. The first visit downloads about 80 MB.",
+    "ja": "サーバーはありません。公式の Ruby イメージに載せた Rails と SQLite が、このタブの中で動きます。起動したら、発表の追加、編集、削除がそのままできます。初回は約80 MB を読み込みます。",
+    "zh": "没有服务器。基于官方 Ruby 镜像的 Rails 和 SQLite 就在此标签页中运行。启动后可以添加、编辑和删除演讲。首次访问需下载约 80 MB。"
+  }
 }

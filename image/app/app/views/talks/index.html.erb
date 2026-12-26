@@ -1,13 +1,13 @@
-<% content_for :title, "発表一覧" %>
+<% content_for :title, t("talks.list") %>
 <p class="notice"><%= notice %></p>
-<h1>発表一覧</h1>
+<h1><%= t("talks.list") %></h1>
 <table>
-  <thead><tr><th>題名</th><th>発表者</th><th>時間</th><th></th></tr></thead>
+  <thead><tr><% %i[title speaker minutes].each do |name| %><th><%= Talk.human_attribute_name(name) %></th><% end %><th></th></tr></thead>
   <tbody>
     <% @talks.each do |talk| %>
-      <tr><td><%= link_to talk.title, talk %></td><td><%= talk.speaker %></td><td><%= talk.minutes %>分</td><td><%= link_to "編集", edit_talk_path(talk) %></td></tr>
+      <tr><td><%= link_to talk.title, talk %></td><td><%= talk.speaker %></td><td><%= t("talks.length", count: talk.minutes.to_i) %></td><td><%= link_to t("talks.edit"), edit_talk_path(talk) %></td></tr>
     <% end %>
   </tbody>
 </table>
-<p><%= link_to "発表を追加", new_talk_path, class: "button" %></p>
-<footer>Rails <%= Rails.version %>、Ruby <%= RUBY_VERSION %>（<%= RUBY_PLATFORM %>）、SQLite <%= SQLite3::SQLITE_VERSION %></footer>
+<p><%= link_to t("talks.add"), new_talk_path, class: "button" %></p>
+<footer>Rails <%= Rails.version %> / Ruby <%= RUBY_VERSION %> (<%= RUBY_PLATFORM %>) / SQLite <%= SQLite3::SQLITE_VERSION %></footer>

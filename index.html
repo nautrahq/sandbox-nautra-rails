@@ -1,35 +1,36 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%NAME% on Nautra</title>
-<meta name="description" content="%NAME% を、公式の Linux イメージのままブラウザの中で動かします。サーバーはありません。">
+<meta name="description" content="%NAME% from its Linux image, running in the browser tab. There is no server.">
 <link rel="icon" href="/logos/nautra.svg">
 <link rel="stylesheet" href="/web/style.css">
 </head>
 <body data-state="starting" style="--accent:%ACCENT%">
 <header>
 <a class="home" href="https://github.com/nautrahq/nautra"><img src="/logos/nautra.svg" alt="" width="34" height="34"><span>%NAME% <small>on Nautra</small></span></a>
-<form id="go"><button type="button" id="back" aria-label="戻る">←</button><button type="button" id="reload" aria-label="再読み込み">↻</button><input id="path" aria-label="アプリ内のパス" autocomplete="off" spellcheck="false" value="/"></form>
-<p class="hint">%HINT%</p>
-<button type="button" id="works" aria-expanded="false">仕組み</button>
+<form id="go"><button type="button" id="back" data-label="back">←</button><button type="button" id="reload" data-label="reload">↻</button><input id="path" data-label="path" autocomplete="off" spellcheck="false" value="/"></form>
+<p id="hint"></p>
+<select id="language" data-label="language"></select>
+<button type="button" id="works" aria-expanded="false"></button>
 </header>
 <main id="launch">
 <section class="lead">
-<h1 id="title">%NAME% を起動しています</h1>
-<p id="status" role="status" aria-live="polite">準備しています</p>
+<h1 id="title">%NAME% on Nautra</h1>
+<p id="status" role="status" aria-live="polite"></p>
 <p class="percent" aria-hidden="true"><span id="percent">0</span><small>%</small></p>
-<div id="bar" role="progressbar" aria-label="起動の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-phase="download"><b></b></i><i data-phase="start"><b></b></i></div>
-<ol id="phases"><li data-phase="download">ダウンロード</li><li data-phase="start">起動</li></ol>
-<div class="failure"><p id="error" role="alert"></p><button type="button" id="retry">もう一度読み込む</button></div>
-<p class="help">%HELP%</p>
-<p class="links"><a href="https://github.com/O6lvl4/%ID%">コードを見る</a><a href="https://github.com/nautrahq/nautra">Nautra とは</a></p>
+<div id="bar" role="progressbar" data-label="progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-phase="download"><b></b></i><i data-phase="start"><b></b></i></div>
+<ol id="phases"><li data-phase="download" data-t="download"></li><li data-phase="start" data-t="start"></li></ol>
+<div class="failure"><p id="error" role="alert"></p><button type="button" id="retry" data-t="retry"></button></div>
+<p id="help"></p>
+<p class="links"><a href="https://github.com/O6lvl4/%ID%" data-t="code"></a><a href="https://github.com/nautrahq/nautra" data-t="about"></a></p>
 </section>
-<ol id="stack" aria-label="このページを動かしている部品"></ol>
+<ol id="stack" data-label="parts"></ol>
 </main>
-<iframe id="app" title="%NAME% の画面"></iframe>
-<noscript>JavaScript を有効にしてください。</noscript>
+<iframe id="app" title="%NAME%"></iframe>
+<noscript>Please turn on JavaScript.</noscript>
 <script type="module" src="/web/main.js"></script>
 </body>
 </html>

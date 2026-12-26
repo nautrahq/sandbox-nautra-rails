@@ -15,7 +15,7 @@ export async function exchange(connection, { method, path, headers, body }) {
 }
 
 async function parse(bytes, method) {
-  const cut = new Error('サーバーからの応答が途中で切れました');
+  const cut = Object.assign(new Error('cut'), { said: { what: 'cut' } });
   const end = indexOf(bytes, '\r\n\r\n');
   if (end < 0) throw cut;
   const [first, ...lines] = dec.decode(bytes.subarray(0, end)).split('\r\n');

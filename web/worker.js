@@ -6,7 +6,8 @@ import { Cookies, exchange } from './http.js';
 
 const IMAGE = `${import.meta.env.BASE_URL}image/`;
 const part = (name, state, detail = {}) => postMessage({ type: 'part', part: name, state, ...detail });
-const say = message => postMessage({ type: 'say', message });
+const say = what => postMessage({ type: 'say', what });
+const failure = (what, values) => Object.assign(new Error(what), { said: { what, values } });
 const cookies = new Cookies();
 let vm;
 let ended;
@@ -15,7 +16,7 @@ let log = '';
 
 async function fetchOk(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} を取得できませんでした（${response.status}）`);
+  if (!response.ok) throw failure('notFetched', { url, status: response.status });
   return response;
 }
 
@@ -79,14 +80,14 @@ function follow(steps) {
   };
 }
 
-async function boot({ memoryMiB, port: listens, steps, first, host }) {
+async function boot({ memoryMiB, port: listens, steps, first, headers }) {
   if (typeof WebAssembly.Suspending !== 'function' || typeof WebAssembly.promising !== 'function')
-    throw new Error('このブラウザには、Nautra の実行に必要な WebAssembly の機能（JSPI）がありません。パソコンの新しい Chrome か Edge で開いてください。');
+    throw failure('noJspi');
   port = listens;
   const image = await (await fetchOk(`${IMAGE}image.json`)).json();
   const sizes = { nautra: image.kernelSize };
   for (const layer of image.layers) sizes[layer.part] = (sizes[layer.part] || 0) + layer.size;
-  say('Nautra と Linux イメージをダウンロードしています');
+  say('downloading');
   const received = meter(sizes);
   const [engine, ...layers] = await Promise.all([
     fetchOk(kernel)
@@ -98,7 +99,7 @@ async function boot({ memoryMiB, port: listens, steps, first, host }) {
       return { name: file, data: new Uint8Array(await new Response(tar).arrayBuffer()) };
     })
   ]);
-  say('Nautra で Linux を起動しています');
+  say('booting');
   part('nautra', 'running', { count: 0, share: 0 });
   part('linux', 'running', { share: 0.5 });
   const started = follow(steps);
@@ -119,12 +120,12 @@ async function boot({ memoryMiB, port: listens, steps, first, host }) {
   });
   URL.revokeObjectURL(engine);
   ended = vm.done.then(code => {
-    throw new Error(`Linux が終了しました（終了コード ${code}）：${log.slice(-600)}`);
+    throw failure('linuxEnded', { code, log: log.slice(-600) });
   });
-  ended.catch(error => postMessage({ type: 'ended', error: error.message }));
+  ended.catch(error => postMessage({ type: 'ended', error: error.message, said: error.said }));
   // Waits for the server to listen, and for the application to answer.
-  const answer = await http({ method: 'GET', path: first, headers: { Host: host, Accept: 'text/html' } });
-  if (answer.status >= 500) throw new Error(`最初のページが ${answer.status} を返しました：${log.slice(-600)}`);
+  const answer = await http({ method: 'GET', path: first, headers });
+  if (answer.status >= 500) throw failure('badFirst', { status: answer.status, log: log.slice(-600) });
   started.answered();
 }
 
@@ -140,6 +141,6 @@ self.onmessage = async ({ data: { id, type, value } }) => {
     postMessage({ id, result }, result?.body ? [result.body] : []);
   } catch (error) {
     console.error(error);
-    postMessage({ id, error: error.message || String(error) });
+    postMessage({ id, error: error.message || String(error), said: error.said });
   }
 };

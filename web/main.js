@@ -1,7 +1,9 @@
 // The page around the application: it starts the server in a worker, shows how far that has come,
 // and then shows the application, whose requests come back here through the service worker.
+import page from '../page.json';
 import config from '../site.config.js';
 import { LaunchStack } from './launch_stack.js';
+import { choose, current, LANGUAGES, Said, say } from './words.js';
 
 const $ = id => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL;
@@ -19,9 +21,32 @@ let worker;
 let sequence = 0;
 let running = false;
 let frame = 0;
+// What the title, the line under it and the error say, kept to be said again in another language.
+let title = ['starting'];
+let status = ['preparing'];
+let error = null;
 
 // Read by the tests.
 window.nautra = { ready: false, error: null };
+
+function speak() {
+  document.documentElement.lang = { zh: 'zh-Hans' }[current()] ?? current();
+  for (const element of document.querySelectorAll('[data-t]')) element.textContent = say(element.dataset.t);
+  for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', say(element.dataset.label));
+  $('title').textContent = say(title[0], { name: page.NAME });
+  $('status').textContent = status ? say(...status) : '';
+  $('error').textContent = error ? (error.said ? say(error.said.what, error.said.values) : error.message) : '';
+  $('hint').textContent = say(page.HINT);
+  $('help').textContent = say(page.HELP);
+  $('works').textContent = say(document.body.dataset.state === 'explaining' ? 'close' : 'works');
+}
+
+function tell(...what) {
+  status = what;
+  speak();
+}
+
+const fromWorker = data => Object.assign(new Error(data.error), { said: data.said });
 
 function call(type, value, transfer = []) {
   return new Promise((resolve, reject) => {
@@ -32,17 +57,17 @@ function call(type, value, transfer = []) {
 }
 
 function receive({ data }) {
-  if (data.type === 'say') $('status').textContent = data.message;
+  if (data.type === 'say') tell(data.what);
   else if (data.type === 'part') {
     news.set(data.part, data);
     if (data.total) received.set(data.part, data);
     else if (data.part !== 'nautra') started.set(data.part, data.state === 'done' ? 1 : data.share);
     frame ||= requestAnimationFrame(draw);
-  } else if (data.type === 'ended') fail(new Error(data.error));
+  } else if (data.type === 'ended') fail(fromWorker(data));
   else {
     const { resolve, reject } = pending.get(data.id);
     pending.delete(data.id);
-    if (data.error) reject(new Error(data.error));
+    if (data.error) reject(fromWorker(data));
     else resolve(data.result);
   }
 }
@@ -67,15 +92,16 @@ function draw() {
   }
 }
 
-function fail(error) {
+function fail(cause) {
   running = false;
-  window.nautra.error = error.message;
+  error = cause;
+  title = ['failed'];
+  status = null;
   draw();
   stack.fail();
   document.body.dataset.state = 'failed';
-  $('title').textContent = `${config.name} を動かせませんでした`;
-  $('status').textContent = '';
-  $('error').textContent = error.message;
+  speak();
+  window.nautra.error = $('error').textContent;
 }
 
 async function answer({ data, ports: [port] }) {
@@ -85,19 +111,23 @@ async function answer({ data, ports: [port] }) {
     return;
   }
   try {
-    const { body } = data.value;
-    const result = await call('http', data.value, body ? [body] : []);
+    const { body, headers } = data.value;
+    const result = await call('http', { ...data.value, headers: { ...headers, 'accept-language': current() } }, body ? [body] : []);
     port.postMessage({ result }, [result.body]);
   } catch (error) {
     port.postMessage({ error: error.message });
   }
 }
 
+// The path asked for and not yet shown: a reload in between would drop it.
+let wanted = null;
 function visit(path) {
+  wanted = path;
   $('app').src = path;
 }
 
 function follow() {
+  wanted = null;
   const at = $('app').contentWindow.location;
   if (at.href !== 'about:blank') $('path').value = (at.pathname + at.search).slice(APP.length) || '/';
 }
@@ -114,8 +144,9 @@ function alone() {
 
 async function start() {
   stack.reset();
-  if (!(await alone())) throw new Error('別のタブで動いています。そのタブを使うか、閉じてからもう一度開いてください。');
-  if (!navigator.serviceWorker) throw new Error('このブラウザでは Service Worker を使えません。プライベートウィンドウなら、通常のウィンドウで開いてください。');
+  speak();
+  if (!(await alone())) throw new Said('otherTab');
+  if (!navigator.serviceWorker) throw new Said('noWorker');
   navigator.serviceWorker.addEventListener('message', answer);
   navigator.serviceWorker.startMessages();
   await navigator.serviceWorker.register(`${BASE}sw.js`);
@@ -123,12 +154,12 @@ async function start() {
   if (inApp) history.replaceState(null, '', BASE);
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = receive;
-  worker.onerror = event => fail(new Error(event.message || 'Web Worker が止まりました'));
+  worker.onerror = event => fail(new Error(event.message || 'Web Worker'));
   const { memoryMiB, port, steps } = config;
   const since = performance.now();
-  await call('boot', { memoryMiB, port, steps, first: opens, host: location.host });
+  await call('boot', { memoryMiB, port, steps, first: opens, headers: { Host: location.host, Accept: 'text/html', 'accept-language': current() } });
   running = true;
-  $('status').textContent = '画面を開いています';
+  tell('opening');
   receive({ data: { type: 'part', part: 'screen', state: 'running', share: 0.5 } });
   await new Promise(resolve => {
     $('app').addEventListener('load', resolve, { once: true });
@@ -138,8 +169,8 @@ async function start() {
   draw();
   $('app').addEventListener('load', follow);
   follow();
-  $('status').textContent = `${((performance.now() - since) / 1000).toFixed(0)}秒で起動しました`;
-  $('title').textContent = `${config.name} が動いています`;
+  title = ['running'];
+  tell('took', { seconds: ((performance.now() - since) / 1000).toFixed(0) });
   await new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900));
   document.body.dataset.state = 'running';
   window.nautra.ready = true;
@@ -155,7 +186,17 @@ $('works').addEventListener('click', () => {
   const open = document.body.dataset.state === 'running';
   document.body.dataset.state = open ? 'explaining' : 'running';
   $('works').setAttribute('aria-expanded', String(open));
-  $('works').textContent = open ? '画面に戻る' : '仕組み';
+  speak();
 });
 $('retry').addEventListener('click', () => location.reload());
+$('language').innerHTML = Object.entries(LANGUAGES).map(([tag, name]) => `<option value="${tag}" lang="${tag}">${name}</option>`).join('');
+$('language').value = current();
+$('language').addEventListener('change', () => {
+  choose($('language').value);
+  speak();
+  stack.speak();
+  // The application is told by the request.
+  if (running && wanted) $('app').contentWindow.location.replace(wanted);
+  else if (running) $('app').contentWindow.location.reload();
+});
 start().catch(fail);

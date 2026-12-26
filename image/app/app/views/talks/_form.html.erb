@@ -1,0 +1,7 @@
+<%= form_with(model: talk) do |form| %>
+  <% %i[title speaker].each do |name| %>
+    <div><%= form.label name %><%= form.text_field name, required: true %></div>
+  <% end %>
+  <div><%= form.label :minutes %><%= form.number_field :minutes, required: true, min: 1 %></div>
+  <%= form.submit t("talks.save") %>
+<% end %>

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     env:
-      DEMO_URL: http://127.0.0.1:4173/${{ github.event.repository.name }}/
+      DEMO_URL: http://localhost:4173/${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

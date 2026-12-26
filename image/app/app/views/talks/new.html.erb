@@ -1,0 +1,4 @@
+<% content_for :title, t("talks.add") %>
+<h1><%= t("talks.add") %></h1>
+<%= render "form", talk: @talk %>
+<p><%= link_to t("talks.back"), talks_path %></p>

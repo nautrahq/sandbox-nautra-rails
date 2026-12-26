@@ -1,5 +1,5 @@
 Talk.create!([
-  { title: "普通の Rails をブラウザで動かす", speaker: "Nautra", minutes: 30 },
+  { title: "Rails in a browser tab, as it is", speaker: "Nautra", minutes: 30 },
   { title: "Service Worker でフォームを届ける", speaker: "Puma", minutes: 15 },
-  { title: "SQLite はただのファイル", speaker: "SQLite", minutes: 5 }
+  { title: "SQLite 只是一个文件", speaker: "SQLite", minutes: 5 }
 ])

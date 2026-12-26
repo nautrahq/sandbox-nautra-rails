@@ -1,0 +1,6 @@
+<% content_for :title, @talk.title %>
+<p class="notice"><%= notice %></p>
+<h1><%= @talk.title %></h1>
+<p><%= @talk.speaker %> / <%= t("talks.length", count: @talk.minutes.to_i) %></p>
+<div class="actions"><%= link_to t("talks.edit"), edit_talk_path(@talk), class: "button" %><%= button_to t("talks.delete"), @talk, method: :delete %></div>
+<p><%= link_to t("talks.back"), talks_path %></p>

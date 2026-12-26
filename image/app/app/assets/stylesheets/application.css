@@ -4,3 +4,4 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 12px 12px 0;border-
 input[type=text],input[type=number]{width:100%;height:44px;padding:0 12px;border:1px solid #a8989e;border-radius:6px;font:inherit}form>div{margin:0 0 18px}
 .button,button,input[type=submit]{display:inline-flex;align-items:center;height:44px;padding:0 20px;border:0;border-radius:6px;background:#d30001;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
 .notice,p[style*=green]{color:#0b6b3a!important}footer{margin-top:48px;color:#75666c;font-size:14px}
+.actions{display:flex;gap:12px;margin:24px 0}.actions form>*{margin:0}

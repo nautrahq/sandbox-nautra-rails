@@ -1,0 +1,9 @@
+en:
+  activerecord: { attributes: { talk: { title: Title, speaker: Speaker, minutes: Minutes } } }
+  talks: { list: Talks, add: Add a talk, edit: Edit, delete: Delete, save: Save, back: Back to the list, length: "%{count} min", added: The talk was added, changed: The talk was changed, deleted: The talk was deleted }
+ja:
+  activerecord: { attributes: { talk: { title: 題名, speaker: 発表者, minutes: 時間（分） } } }
+  talks: { list: 発表一覧, add: 発表を追加, edit: 編集, delete: 削除, save: 保存, back: 一覧に戻る, length: "%{count}分", added: 発表を追加しました, changed: 発表を変更しました, deleted: 発表を削除しました }
+zh:
+  activerecord: { attributes: { talk: { title: 标题, speaker: 演讲者, minutes: 时长（分钟） } } }
+  talks: { list: 演讲列表, add: 添加演讲, edit: 编辑, delete: 删除, save: 保存, back: 返回列表, length: "%{count} 分钟", added: 已添加演讲, changed: 已修改演讲, deleted: 已删除演讲 }
