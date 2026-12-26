@@ -1,12 +1,10 @@
 // Boots the built site in Chrome and uses the application as a person would: tests/scenario.mjs.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import * as asked from './scenario.mjs';
 
 const { default: scenario, harmless = /^$/, speaks } = asked;
 
-const { name } = JSON.parse(await readFile('package.json', 'utf8'));
 const base = process.env.DEMO_URL || 'http://localhost:4173/';
 const shots = process.env.SHOTS;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
