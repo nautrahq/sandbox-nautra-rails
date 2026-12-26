@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語 | [中文](README.zh.md)
 
-**試す：https://o6lvl4.github.io/sandbox-nautra-rails/**（パソコンの新しい Chrome か Edge で開いてください）
+**試す：https://rails.nautra.dev/**（パソコンの新しい Chrome か Edge で開いてください）
 
 `ruby:3.4-alpine` に Rails 8.1、Puma、SQLite を載せた発表一覧アプリです。Wasm 用に作り直さず、Linux のイメージのままブラウザのタブの中で動きます。サーバーはありません。
 
@@ -12,7 +12,7 @@
 
 1. ページが arm64 Linux のイメージを静的ファイルとして読み込む
 2. Web Worker の中の [Nautra](https://github.com/nautrahq/nautra) がイメージを起動し、arm64 の命令を WebAssembly に変換しながら動かす
-3. `/sandbox-nautra-rails/app/` への要求を Service Worker が受け取り、イメージの中のサーバーに HTTP で届ける
+3. `/app/` への要求を Service Worker が受け取り、イメージの中のサーバーに HTTP で届ける
 
 WebAssembly の JSPI という機能が必要です。
 

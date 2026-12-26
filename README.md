@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md) | [中文](README.zh.md)
 
-**Try it: https://o6lvl4.github.io/sandbox-nautra-rails/** (a recent Chrome or Edge on a computer)
+**Try it: https://rails.nautra.dev/** (a recent Chrome or Edge on a computer)
 
 A list of talks: Rails 8.1, Puma and SQLite on `ruby:3.4-alpine`. It runs inside a browser tab from its Linux image, without a build for WebAssembly and without a server.
 
@@ -12,7 +12,7 @@ You can add, edit and delete talks. The data lives in the tab only, and reloadin
 
 1. The page downloads an arm64 Linux image as static files.
 2. [Nautra](https://github.com/nautrahq/nautra), in a Web Worker, starts the image and translates its arm64 code to WebAssembly as it runs.
-3. A service worker takes every request under `/sandbox-nautra-rails/app/` and hands it over HTTP to the server inside the image.
+3. A service worker takes every request under `/app/` and hands it over HTTP to the server inside the image.
 
 It needs JSPI, a feature of WebAssembly.
 
