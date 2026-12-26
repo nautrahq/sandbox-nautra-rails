@@ -15,9 +15,9 @@ export default {
   // What comes up in turn: how many pieces of arm64 code Nautra has translated by then (measured,
   // for the picture only), and what the server prints when it has.
   steps: [
-    { part: 'ruby', count: 9960, until: 'Booting Puma', say: { en: 'Starting Ruby', ja: 'Ruby を起動しています', zh: '正在启动 Ruby' } },
-    { part: 'rails', count: 10990, until: 'Listening on', say: { en: 'Puma is loading Rails', ja: 'Puma が Rails を読み込んでいます', zh: 'Puma 正在加载 Rails' } },
-    { part: 'app', count: 11360, say: { en: 'Asking Rails for the first page', ja: '最初のページを Rails に頼んでいます', zh: '正在向 Rails 请求首页' } }
+    { part: 'ruby', count: 7310, until: 'Booting Puma', say: { en: 'Starting Ruby', ja: 'Ruby を起動しています', zh: '正在启动 Ruby' } },
+    { part: 'rails', count: 8320, until: 'Listening on', say: { en: 'Puma is loading Rails', ja: 'Puma が Rails を読み込んでいます', zh: 'Puma 正在加载 Rails' } },
+    { part: 'app', count: 8540, say: { en: 'Asking Rails for the first page', ja: '最初のページを Rails に頼んでいます', zh: '正在向 Rails 请求首页' } }
   ],
   parts: [
     { id: 'screen', name: { en: 'Screen', ja: '画面', zh: '画面' }, about: { en: 'Clicks and forms reach Rails', ja: 'クリックもフォームも Rails に届く', zh: '点击和表单都会送达 Rails' }, colors: ['#ffffff', '#d5d0e2', '#c1bbd2'] },

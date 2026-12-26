@@ -62,7 +62,8 @@ function receive({ data }) {
     news.set(data.part, data);
     if (data.total) received.set(data.part, data);
     else if (data.part !== 'nautra') started.set(data.part, data.state === 'done' ? 1 : data.share);
-    frame ||= requestAnimationFrame(draw);
+    // Every drawing leaves layout behind for the browser to collect: ten a second are enough.
+    frame ||= setTimeout(draw, 100);
   } else if (data.type === 'ended') fail(fromWorker(data));
   else {
     const { resolve, reject } = pending.get(data.id);
