@@ -62,10 +62,13 @@ h1{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1.25}
 .edge{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:1.5}
 .line{stroke:var(--rule)}.mark{fill:var(--accent)}.text{stroke:#d9d5e5;stroke-width:5}
 .cell{fill:#2c1f5e;transition:fill .3s}.cell.on{fill:#c98cff}
+/* Between a phone and a wide window: the hint goes under the bar, and a slab says its name and state only. */
+@media(max-width:1180px){
+header{flex-wrap:wrap;row-gap:6px}#go{min-width:220px}#hint{order:4;flex-basis:100%;white-space:normal}
+.about{display:none}#stack li:nth-child(2) .words:before{content:"Web Worker ↓";font-size:13px}}
 @media(max-width:900px){
 header{flex-wrap:wrap;gap:8px 12px;padding:8px 14px}#go{order:3;flex-basis:100%}#hint{white-space:normal;order:4;flex-basis:100%}#language{margin-left:auto}
 #launch{--slab:min(230px,38vw);--pitch:calc(var(--slab)*.44);grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;padding:18px 20px 28px}
 .lead{display:contents}.lead>*{margin:0}#status{margin-top:-12px}.percent{font-size:72px}#phases{margin-top:-10px}#help{order:1}.links{order:2}
-#stack li{column-gap:14px}.words{display:block;padding-top:6px}.words>*{display:block}.words strong{font-size:15px}.about{display:none}
-#stack li:nth-child(2) .words:before{content:'Web Worker ↓'}}
+#stack li{column-gap:14px}.words{display:block;padding-top:6px}.words>*{display:block}.words strong{font-size:15px}.about{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
