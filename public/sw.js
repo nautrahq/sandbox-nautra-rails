@@ -47,7 +47,8 @@ function ask(client, message, limit, transfer = []) {
 }
 
 async function host() {
-  const pages = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => !inApp(new URL(c.url).pathname));
+  // Asked rather than told by its address: that stays the one it was opened with, which may be under app/.
+  const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   return Promise.any(pages.map(page => ask(page, { type: 'running?' }, 2000).then(() => page))).catch(() => null);
 }
 
