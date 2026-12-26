@@ -1,0 +1,1 @@
+[["alpine-minirootfs|apk add --no-cache tzdata yaml", "linux"], ["COPY /usr/local/bundle", "rails"], ["^RUN", "ruby"], ["", "app"]]

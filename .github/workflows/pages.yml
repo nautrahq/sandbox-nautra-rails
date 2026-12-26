@@ -1,0 +1,56 @@
+name: Build and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # The image is arm64 Linux; an arm64 runner builds it without emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      DEMO_URL: http://127.0.0.1:4173/${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: docker/setup-buildx-action@v3
+      - run: npm ci
+      - run: npm run image
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Boot the built site in Chromium
+        run: |
+          npm run preview -- --port 4173 --strictPort &
+          for i in $(seq 1 30); do curl -fs "$DEMO_URL" > /dev/null && break; sleep 1; done
+          npm test
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
