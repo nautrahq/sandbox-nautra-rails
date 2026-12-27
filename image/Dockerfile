@@ -6,7 +6,7 @@ COPY image/template.rb /template.rb
 RUN rails new /app --minimal --skip-git --skip-docker --skip-ci --skip-test -m /template.rb
 WORKDIR /app
 COPY image/app/ ./
-ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test DATABASE_URL=sqlite3:storage/production.sqlite3 RAILS_RELATIVE_URL_ROOT=/sandbox-nautra-rails/app
+ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test DATABASE_URL=sqlite3:storage/production.sqlite3 RAILS_RELATIVE_URL_ROOT=/app
 RUN bin/rails db:migrate db:seed assets:precompile \
   && bundle clean --force \
   && bundle exec bootsnap precompile -j 1 --gemfile app/ lib/ config/ \
@@ -17,6 +17,6 @@ RUN apk add --no-cache tzdata yaml
 COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build /app /app
 WORKDIR /app
-ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test DATABASE_URL=sqlite3:storage/production.sqlite3 RAILS_RELATIVE_URL_ROOT=/sandbox-nautra-rails/app
+ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test DATABASE_URL=sqlite3:storage/production.sqlite3 RAILS_RELATIVE_URL_ROOT=/app
 EXPOSE 3000
 CMD ["bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]

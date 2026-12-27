@@ -1,11 +1,10 @@
 import { copyFile } from 'node:fs/promises';
 import { defineConfig } from 'vite';
-import { name } from './package.json';
 import words from './page.json';
 
 export default defineConfig({
   // The application in the image is mounted under this path too: see image/.
-  base: `/${name}/`,
+  base: '/',
   worker: { format: 'es' },
   build: { target: 'es2022' },
   // GitHub Pages answers unknown paths with 404.html: a link into the application starts it.
