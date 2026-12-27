@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md) | [中文](README.zh.md)
 
-**Try it: https://rails.nautra.dev/** (a recent Chrome or Edge on a computer)
+**Try it: https://sandbox-rails.nautra.dev/** (a recent Chrome or Edge on a computer)
 
 A list of talks: Rails 8.1, Puma and SQLite on `ruby:3.4-alpine`. It runs inside a browser tab from its Linux image, without a build for WebAssembly and without a server.
 

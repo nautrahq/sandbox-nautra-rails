@@ -2,7 +2,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | 中文
 
-**在线体验：https://rails.nautra.dev/**（请在电脑上用新版 Chrome 或 Edge 打开）
+**在线体验：https://sandbox-rails.nautra.dev/**（请在电脑上用新版 Chrome 或 Edge 打开）
 
 在 `ruby:3.4-alpine` 上运行 Rails 8.1、Puma 和 SQLite 的演讲列表应用。无需为 WebAssembly 重新构建，直接以 Linux 镜像的形式在浏览器标签页中运行，也没有服务器。
 

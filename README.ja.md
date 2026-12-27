@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語 | [中文](README.zh.md)
 
-**試す：https://rails.nautra.dev/**（パソコンの新しい Chrome か Edge で開いてください）
+**試す：https://sandbox-rails.nautra.dev/**（パソコンの新しい Chrome か Edge で開いてください）
 
 `ruby:3.4-alpine` に Rails 8.1、Puma、SQLite を載せた発表一覧アプリです。Wasm 用に作り直さず、Linux のイメージのままブラウザのタブの中で動きます。サーバーはありません。
 
